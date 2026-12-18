@@ -70,6 +70,9 @@ reproduces its worked example.
 - **Product metafield** `custom.curtain_pricing_tiers`: list of references to those entries.
 - **Product options** `Width range` (`50-120 cm`, …), `Drop`, `Fabric`: 3 × 3 × 4 = 36 variants.
 
+The live configuration is exported in [docs/metaobject-export.json](docs/metaobject-export.json). Refresh it with
+`node setup/export-metaobjects.mjs <store>.myshopify.com`.
+
 ## Technical decisions
 
 **Pre-priced variants instead of Cart Transform.** The Ajax Cart API can't set a price, so a price that exists only in

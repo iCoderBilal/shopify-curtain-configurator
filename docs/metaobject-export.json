@@ -1,0 +1,185 @@
+{
+  "metaobjectDefinition": {
+    "id": "gid://shopify/MetaobjectDefinition/43564040269",
+    "name": "Curtain Pricing Tier",
+    "type": "curtain_pricing_tier",
+    "access": {
+      "storefront": "PUBLIC_READ"
+    },
+    "fieldDefinitions": [
+      {
+        "key": "min_width",
+        "name": "Min width (cm)",
+        "required": true,
+        "type": {
+          "name": "number_integer"
+        }
+      },
+      {
+        "key": "max_width",
+        "name": "Max width (cm)",
+        "required": true,
+        "type": {
+          "name": "number_integer"
+        }
+      },
+      {
+        "key": "panels_required",
+        "name": "Panels required",
+        "required": true,
+        "type": {
+          "name": "number_integer"
+        }
+      },
+      {
+        "key": "base_price",
+        "name": "Base price",
+        "required": true,
+        "type": {
+          "name": "number_decimal"
+        }
+      },
+      {
+        "key": "price_per_drop_tier",
+        "name": "Price per drop tier",
+        "required": true,
+        "type": {
+          "name": "number_decimal"
+        }
+      }
+    ]
+  },
+  "metaobjects": [
+    {
+      "id": "gid://shopify/Metaobject/683684921421",
+      "handle": "width-50-120",
+      "fields": [
+        {
+          "key": "min_width",
+          "type": "number_integer",
+          "value": "50"
+        },
+        {
+          "key": "max_width",
+          "type": "number_integer",
+          "value": "120"
+        },
+        {
+          "key": "panels_required",
+          "type": "number_integer",
+          "value": "1"
+        },
+        {
+          "key": "base_price",
+          "type": "number_decimal",
+          "value": "50.0"
+        },
+        {
+          "key": "price_per_drop_tier",
+          "type": "number_decimal",
+          "value": "10.0"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Metaobject/683684954189",
+      "handle": "width-121-240",
+      "fields": [
+        {
+          "key": "min_width",
+          "type": "number_integer",
+          "value": "121"
+        },
+        {
+          "key": "max_width",
+          "type": "number_integer",
+          "value": "240"
+        },
+        {
+          "key": "panels_required",
+          "type": "number_integer",
+          "value": "2"
+        },
+        {
+          "key": "base_price",
+          "type": "number_decimal",
+          "value": "100.0"
+        },
+        {
+          "key": "price_per_drop_tier",
+          "type": "number_decimal",
+          "value": "20.0"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/Metaobject/683685019725",
+      "handle": "width-241-360",
+      "fields": [
+        {
+          "key": "min_width",
+          "type": "number_integer",
+          "value": "241"
+        },
+        {
+          "key": "max_width",
+          "type": "number_integer",
+          "value": "360"
+        },
+        {
+          "key": "panels_required",
+          "type": "number_integer",
+          "value": "3"
+        },
+        {
+          "key": "base_price",
+          "type": "number_decimal",
+          "value": "150.0"
+        },
+        {
+          "key": "price_per_drop_tier",
+          "type": "number_decimal",
+          "value": "30.0"
+        }
+      ]
+    }
+  ],
+  "productMetafieldDefinition": {
+    "id": "gid://shopify/MetafieldDefinition/599928438861",
+    "name": "Curtain pricing tiers",
+    "namespace": "custom",
+    "key": "curtain_pricing_tiers",
+    "ownerType": "PRODUCT",
+    "type": {
+      "name": "list.metaobject_reference"
+    },
+    "access": {
+      "storefront": "PUBLIC_READ"
+    },
+    "validations": [
+      {
+        "name": "metaobject_definition_id",
+        "value": "gid://shopify/MetaobjectDefinition/43564040269"
+      }
+    ]
+  },
+  "product": {
+    "id": "gid://shopify/Product/15618235891789",
+    "title": "Made-to-Measure Curtains",
+    "handle": "made-to-measure-curtains",
+    "custom.curtain_pricing_tiers": [
+      {
+        "id": "gid://shopify/Metaobject/683684921421",
+        "handle": "width-50-120"
+      },
+      {
+        "id": "gid://shopify/Metaobject/683684954189",
+        "handle": "width-121-240"
+      },
+      {
+        "id": "gid://shopify/Metaobject/683685019725",
+        "handle": "width-241-360"
+      }
+    ]
+  }
+}

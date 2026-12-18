@@ -18,12 +18,20 @@ The first commit is Dawn exactly as Shopify ships it, so `git diff <first commit
 | `assets/curtain-configurator.js` | Pricing engine and cart integration. Vanilla ES6+, no dependencies |
 | `assets/curtain-configurator.css` | Styles, built on Dawn's own colour and input variables |
 | `templates/product.curtain.json` | Product template that uses the section |
+| `snippets/curtain-config.liquid` | Pricing rules and variants as JSON, shared by the product page and the home page |
+| `sections/curtain-hero.liquid`, `assets/curtain-quote.js` | Home page hero with a live price bar that passes the chosen size to the product page |
+| `sections/curtain-fabrics.liquid`, `curtain-measure.liquid`, `curtain-prices.liquid` | Fabric photos, measuring guide, and a price list built from the real variant prices |
+| `assets/curtain-sections.css`, `assets/store-design.css` | Styles for those sections, and store-wide refinements |
 | `setup/` | Scripts that create the metaobjects, metafield, product, variants and photos |
 | `tests/pricing.test.mjs` | Unit tests for the pricing rules |
 
 Small edits to existing files:
 
-- `config/settings_data.json`: cart type changed from notification to **drawer**.
+- `config/settings_data.json`: cart type changed from notification to **drawer**; new colours, fonts and corner radii.
+- `config/settings_schema.json`, `sections/header.liquid`, `sections/footer.liquid`, `sections/main-password-header.liquid`:
+  a **Brand name** theme setting, shown when there is no logo image.
+- `layout/theme.liquid`: loads `store-design.css`.
+- `templates/index.json`, `sections/header-group.json`, `sections/footer-group.json`: new home page, header and footer content.
 - `locales/en.default.json`: the configurator's text.
 - `snippets/cart-drawer.liquid`, `sections/main-cart-items.liquid`, `sections/cart-notification-product.liquid`:
   made-to-measure lines show the exact width and drop instead of repeating the "Width range" and "Drop" options.
@@ -125,4 +133,4 @@ shopify theme check
 - Liquid reads up to 250 variants per product, which is a ceiling on tiers × drops × fabrics.
 - The configurator's text is in English only. Dawn's other language files don't contain it, which theme check reports as
   `MatchingTranslations`, as it already does for many of Dawn's own strings.
-- The product photos are computer-generated illustrations.
+- Photos are free stock images that stand in for real product photography. See [docs/image-credits.md](docs/image-credits.md).

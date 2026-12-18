@@ -9,76 +9,131 @@
  */
 {
   "sections": {
-    "image_banner": {
-      "type": "image-banner",
+    "hero": {
+      "type": "curtain-hero",
+      "settings": {
+        "product": "made-to-measure-curtains",
+        "heading": "Curtains cut to your window",
+        "text": "Type your width, pick a drop and a fabric, and see the price before you click anything.",
+        "button_label": "Choose this size",
+        "default_width": 180,
+        "default_drop": "200 cm",
+        "color_scheme": "scheme-1"
+      }
+    },
+    "fabrics": {
+      "type": "curtain-fabrics",
+      "settings": {
+        "product": "made-to-measure-curtains",
+        "heading": "Pick the fabric you love",
+        "text": "Four colours, and the one you choose never changes what you pay.",
+        "color_scheme": "scheme-1"
+      }
+    },
+    "measure": {
+      "type": "curtain-measure",
       "blocks": {
-        "heading": {
-          "type": "heading",
+        "width": {
+          "type": "step",
           "settings": {
-            "heading": "Browse our latest products",
-            "heading_size": "h0"
+            "heading": "Measure the width",
+            "text": "Run a tape along the pole or track, from one end to the other. Round to the nearest whole centimetre."
           }
         },
-        "button": {
-          "type": "buttons",
+        "drop": {
+          "type": "step",
           "settings": {
-            "button_label_1": "Shop all",
-            "button_link_1": "shopify://collections/all",
-            "button_style_secondary_1": true,
-            "button_label_2": "",
-            "button_link_2": "",
-            "button_style_secondary_2": false
+            "heading": "Choose the drop",
+            "text": "Measure from the pole down to where the curtain should end, then pick the closest of 150, 200 or 250 cm."
           }
         }
       },
       "block_order": [
-        "heading",
-        "button"
+        "width",
+        "drop"
       ],
       "settings": {
-        "image_overlay_opacity": 40,
-        "image_height": "large",
-        "desktop_content_position": "bottom-center",
-        "show_text_box": false,
-        "image_behavior": "none",
-        "desktop_content_alignment": "center",
-        "color_scheme": "scheme-3",
-        "mobile_content_alignment": "center",
-        "stack_images_on_mobile": false,
-        "show_text_below": false
+        "heading": "Two measurements, then you're done",
+        "color_scheme": "scheme-2"
       }
     },
-    "featured_collection": {
-      "type": "featured-collection",
+    "prices": {
+      "type": "curtain-prices",
       "settings": {
-        "title": "Featured products",
-        "heading_size": "h2",
-        "description": "",
-        "show_description": false,
-        "description_style": "body",
-        "collection": "all",
-        "products_to_show": 8,
-        "columns_desktop": 4,
+        "product": "made-to-measure-curtains",
+        "heading": "Every price, up front",
+        "text": "Find your width on the left and your drop along the top.",
+        "button_label": "Enter your size",
+        "color_scheme": "scheme-3"
+      }
+    },
+    "faq": {
+      "type": "collapsible-content",
+      "blocks": {
+        "sizes": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "What sizes can I order?",
+            "icon": "none",
+            "row_content": "<p>Any width from 50 to 360 cm in whole centimetres, with a drop of 150, 200 or 250 cm.</p>",
+            "page": ""
+          }
+        },
+        "fabric": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Does the fabric change the price?",
+            "icon": "none",
+            "row_content": "<p>No. The price depends on the width and the drop only, so choose the fabric you like best.</p>",
+            "page": ""
+          }
+        },
+        "checkout": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Will the price change at checkout?",
+            "icon": "none",
+            "row_content": "<p>The curtain price stays the same. Shipping, and tax where it applies, is added at checkout.</p>",
+            "page": ""
+          }
+        },
+        "two": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Can I order for more than one window?",
+            "icon": "none",
+            "row_content": "<p>Yes. Add the first size to your cart, then change the width or drop and add the next one. Each window is its own line in the cart.</p>",
+            "page": ""
+          }
+        }
+      },
+      "block_order": [
+        "sizes",
+        "fabric",
+        "checkout",
+        "two"
+      ],
+      "settings": {
+        "caption": "",
+        "heading": "Good to know",
+        "heading_size": "h1",
+        "heading_alignment": "left",
+        "layout": "none",
         "color_scheme": "scheme-1",
-        "full_width": false,
-        "show_view_all": true,
-        "view_all_style": "solid",
-        "enable_desktop_slider": false,
-        "swipe_on_mobile": false,
+        "container_color_scheme": "scheme-2",
+        "open_first_collapsible_row": true,
         "image_ratio": "adapt",
-        "image_shape": "default",
-        "show_secondary_image": true,
-        "show_vendor": false,
-        "show_rating": false,
-        "quick_add": "none",
-        "columns_mobile": "2",
-        "padding_top": 44,
-        "padding_bottom": 36
+        "desktop_layout": "image_second",
+        "padding_top": 64,
+        "padding_bottom": 72
       }
     }
   },
   "order": [
-    "image_banner",
-    "featured_collection"
+    "hero",
+    "fabrics",
+    "measure",
+    "prices",
+    "faq"
   ]
 }

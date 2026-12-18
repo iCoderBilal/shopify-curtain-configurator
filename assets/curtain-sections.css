@@ -1,0 +1,510 @@
+/* Home page and guide sections. Mobile first; colours come from Dawn's colour schemes. */
+
+.curtain-section {
+  padding: 5.6rem 0;
+}
+
+.curtain-section--flush {
+  padding: 0;
+}
+
+.curtain-section__head {
+  margin-bottom: 2.8rem;
+}
+
+.curtain-section__heading {
+  margin: 0;
+  font-size: clamp(3rem, 2.2rem + 2.6vw, 5.2rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.curtain-section__text {
+  max-width: 52ch;
+  margin: 1.2rem 0 0;
+  color: rgba(var(--color-foreground), 0.8);
+}
+
+/* Hero */
+.curtain-hero {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+}
+
+.curtain-hero__inner {
+  display: contents;
+}
+
+.curtain-hero__text {
+  order: 1;
+  padding: 2.8rem 1.5rem 2.4rem;
+}
+
+.curtain-hero__media {
+  order: 2;
+  overflow: hidden;
+}
+
+.curtain-hero__media img {
+  display: block;
+  width: 100%;
+  height: clamp(26rem, 44svh, 44rem);
+  object-fit: cover;
+  object-position: 50% 55%;
+}
+
+.curtain-hero__heading {
+  margin: 0;
+  font-size: clamp(4.2rem, 2.4rem + 6.4vw, 9.2rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.curtain-hero__intro {
+  max-width: 40ch;
+  margin: 1.6rem 0 0;
+  font-size: 1.7rem;
+  line-height: 1.5;
+  color: rgba(var(--color-foreground), 0.85);
+}
+
+/* Price bar */
+.curtain-quote {
+  --curtain-error: 176, 0, 32;
+  order: 3;
+  position: relative;
+  display: block;
+  margin: -4rem 1.5rem 3.2rem;
+  padding: 2rem;
+  border-radius: 0.8rem;
+  background: rgb(var(--color-background));
+  box-shadow: 0 1.6rem 4rem -1.6rem rgba(27, 36, 48, 0.35);
+}
+
+.curtain-quote__form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem 1.2rem;
+}
+
+.curtain-quote__width,
+.curtain-quote__button {
+  grid-column: 1 / -1;
+}
+
+.curtain-quote__result {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-top: 1.2rem;
+  border-top: 0.1rem solid rgba(var(--color-foreground), 0.12);
+}
+
+.curtain-quote__result .curtain-configurator__label {
+  margin: 0;
+}
+
+.curtain-quote__price {
+  font-family: var(--font-heading-family);
+  color: rgb(var(--color-foreground));
+  font-size: 3.2rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.curtain-quote__button {
+  min-height: 5rem;
+}
+
+@media screen and (min-width: 990px) {
+  .curtain-section {
+    padding: 10rem 0;
+  }
+
+  .curtain-section__head {
+    margin-bottom: 4rem;
+  }
+
+  .curtain-hero {
+    min-height: clamp(62rem, calc(100svh - 12rem), 92rem);
+  }
+
+  .curtain-hero__media,
+  .curtain-hero__media img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+
+  /* Keeps the heading readable where the photo is busy, and leaves the window clear. */
+  .curtain-hero__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      95deg,
+      rgb(var(--color-background)) 0%,
+      rgba(var(--color-background), 0.9) 26%,
+      rgba(var(--color-background), 0) 52%
+    );
+  }
+
+  .curtain-hero__inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4rem;
+    width: 100%;
+    padding-top: 8rem;
+    padding-bottom: 4rem;
+  }
+
+  .curtain-hero__text {
+    max-width: 58rem;
+    padding: 0;
+  }
+
+  .curtain-hero__intro {
+    max-width: 32ch;
+  }
+
+  .curtain-quote {
+    margin: 0;
+    padding: 2.4rem 2.8rem 1.6rem;
+  }
+
+  .curtain-quote__form {
+    grid-template-columns: 1.2fr 1fr 1fr minmax(13rem, auto) auto;
+    gap: 0 2.4rem;
+    align-items: start;
+  }
+
+  .curtain-quote__width,
+  .curtain-quote__button,
+  .curtain-quote__result {
+    grid-column: auto;
+  }
+
+  .curtain-quote__result {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .curtain-quote__result .curtain-configurator__label {
+    margin-bottom: 0.8rem;
+  }
+
+  .curtain-quote__price {
+    display: block;
+    line-height: 4.5rem;
+  }
+
+  .curtain-quote__button {
+    margin-top: 2.6rem;
+  }
+}
+
+/* The photo opens from the middle like a pair of curtains, once, on load. */
+@media (prefers-reduced-motion: no-preference) {
+  .curtain-hero__media img {
+    animation: curtain-open 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  @keyframes curtain-open {
+    from {
+      clip-path: inset(0 24%);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+}
+
+/* Fabrics */
+.curtain-fabrics.page-width {
+  display: flex;
+  gap: 1.2rem;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 0 1.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1.5rem;
+  scrollbar-width: none;
+}
+
+.curtain-fabrics::-webkit-scrollbar {
+  display: none;
+}
+
+.curtain-fabrics__item {
+  flex: 0 0 74%;
+  scroll-snap-align: start;
+}
+
+.curtain-fabrics__link {
+  display: block;
+  color: rgb(var(--color-foreground));
+  text-decoration: none;
+}
+
+.curtain-fabrics__media {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: 0.8rem;
+  background: rgba(var(--color-foreground), 0.06);
+}
+
+.curtain-fabrics__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.curtain-fabrics__caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.2rem;
+}
+
+.curtain-fabrics__name {
+  font-family: var(--font-heading-family);
+  font-size: 2.2rem;
+}
+
+.curtain-fabrics__price {
+  font-size: 1.4rem;
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+.curtain-fabrics__link:hover .curtain-fabrics__name,
+.curtain-fabrics__link:focus-visible .curtain-fabrics__name {
+  text-decoration: underline;
+  text-underline-offset: 0.4rem;
+  text-decoration-thickness: 0.1rem;
+}
+
+@media screen and (min-width: 750px) {
+  .curtain-fabrics.page-width {
+    padding: 0 5rem;
+    overflow: visible;
+  }
+
+  .curtain-fabrics__item {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .curtain-fabrics__media {
+    aspect-ratio: auto;
+    height: clamp(36rem, 46vw, 60rem);
+  }
+}
+
+/* On a mouse, the fabric you point at draws wider and shows the whole window. */
+@media (hover: hover) and (min-width: 990px) and (prefers-reduced-motion: no-preference) {
+  .curtain-fabrics__item {
+    transition: flex-grow 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .curtain-fabrics__item:hover,
+  .curtain-fabrics__item:focus-within {
+    flex-grow: 1.9;
+  }
+}
+
+/* Measuring guide */
+.curtain-measure {
+  display: grid;
+  gap: 3.2rem;
+}
+
+.curtain-measure__figure {
+  position: relative;
+  margin: 0;
+}
+
+.curtain-measure__figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.8rem;
+}
+
+/* Positions follow the curtain rod and fabric in the photo, so they scale with it. */
+.curtain-measure__line {
+  position: absolute;
+  color: #1b2430;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.curtain-measure__line span {
+  position: absolute;
+  padding: 0.4rem 0.8rem;
+  border-radius: 2rem;
+  background: #fff;
+  white-space: nowrap;
+}
+
+.curtain-measure__line--width {
+  top: 2%;
+  left: 13%;
+  right: 9%;
+  height: 1rem;
+  border: solid currentColor;
+  border-width: 0 0.15rem;
+  background: linear-gradient(currentColor, currentColor) center / 100% 0.15rem no-repeat;
+}
+
+.curtain-measure__line--width span {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.curtain-measure__line--drop {
+  top: 7.5%;
+  bottom: 2.5%;
+  right: 6%;
+  width: 1rem;
+  border: solid currentColor;
+  border-width: 0.15rem 0;
+  background: linear-gradient(currentColor, currentColor) center / 0.15rem 100% no-repeat;
+}
+
+.curtain-measure__line--drop span {
+  top: 50%;
+  right: 50%;
+  transform: translate(50%, -50%);
+}
+
+.curtain-measure__steps {
+  display: grid;
+  gap: 2.4rem;
+  margin: 2.8rem 0 0;
+}
+
+.curtain-measure__step {
+  display: grid;
+  grid-template-columns: 3.6rem 1fr;
+  gap: 1.2rem;
+  padding-top: 2.4rem;
+  border-top: 0.1rem solid rgba(var(--color-foreground), 0.16);
+}
+
+.curtain-measure__number {
+  font-family: var(--font-heading-family);
+  font-size: 2.8rem;
+  line-height: 1;
+}
+
+.curtain-measure__title {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.3;
+}
+
+.curtain-measure__step p {
+  max-width: 48ch;
+  margin: 0.6rem 0 0;
+  color: rgba(var(--color-foreground), 0.8);
+}
+
+@media screen and (min-width: 990px) {
+  .curtain-measure {
+    grid-template-columns: 1fr 1fr;
+    gap: 8rem;
+    align-items: center;
+  }
+}
+
+/* Price list */
+.curtain-prices {
+  display: grid;
+}
+
+.curtain-prices__media img {
+  display: block;
+  width: 100%;
+  height: 24rem;
+  object-fit: cover;
+}
+
+.curtain-prices__content {
+  padding: 4rem 1.5rem 5.6rem;
+}
+
+.curtain-prices__table {
+  width: 100%;
+  margin: 2.8rem 0 3.2rem;
+  border-collapse: collapse;
+  box-shadow: none;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.curtain-prices__table th,
+.curtain-prices__table td {
+  padding: 1.6rem 0.4rem;
+  border: 0;
+  border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.2);
+  text-align: right;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.curtain-prices__table th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.curtain-prices__table thead th {
+  font-size: 1.3rem;
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+.curtain-prices__table td {
+  font-family: var(--font-heading-family);
+  font-size: 2rem;
+}
+
+@media screen and (min-width: 990px) {
+  .curtain-prices {
+    grid-template-columns: 42% 1fr;
+  }
+
+  .curtain-prices__media {
+    position: relative;
+  }
+
+  .curtain-prices__media img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+
+  .curtain-prices__content {
+    max-width: 76rem;
+    padding: 12rem 5rem 12rem 8rem;
+  }
+
+  .curtain-prices__table {
+    font-size: 1.7rem;
+  }
+
+  .curtain-prices__table td {
+    font-size: 2.6rem;
+  }
+}

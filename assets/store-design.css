@@ -1,0 +1,84 @@
+/* Store-wide refinements on top of Dawn. Colours, fonts and corner radii live in the theme settings. */
+
+body,
+.button,
+.field__input,
+.select__select {
+  letter-spacing: 0;
+}
+
+h1,
+h2,
+h3,
+.h0,
+.h1,
+.h2 {
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline-color: rgba(var(--color-foreground), 0.9);
+}
+
+/* Header */
+.header__heading-link .h2 {
+  font-size: 2.4rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: rgb(var(--color-foreground));
+}
+
+.announcement-bar__message {
+  letter-spacing: 0.01em;
+}
+
+/* Buttons respond to a press, which matters most on touch screens. */
+.button:not([disabled]):not([aria-disabled='true']):active {
+  transform: scale(0.985);
+}
+
+/* Cart drawer */
+.drawer__inner {
+  width: min(44rem, 100vw);
+  max-width: 100vw;
+}
+
+.cart-drawer .cart-item__image {
+  border-radius: 0.6rem;
+}
+
+.cart-drawer .product-option {
+  line-height: 1.5;
+}
+
+.cart-drawer .cart__checkout-button {
+  min-height: 5.2rem;
+}
+
+/* Footer */
+.footer {
+  border-top: 0;
+}
+
+@media screen and (max-width: 749px) {
+  /* Comfortable tap targets for footer links */
+  .footer-block__details-content .list-menu__item--link {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button:not([disabled]):not([aria-disabled='true']):active {
+    transform: none;
+  }
+}
+
+/* FAQ rows read as questions, not as spaced-out labels */
+.accordion__title {
+  font-family: var(--font-body-family);
+  font-size: 1.7rem;
+  letter-spacing: 0;
+}

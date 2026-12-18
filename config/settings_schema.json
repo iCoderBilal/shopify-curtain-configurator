@@ -11,6 +11,12 @@
     "name": "t:settings_schema.logo.name",
     "settings": [
       {
+        "type": "text",
+        "id": "brand_name",
+        "label": "Brand name",
+        "info": "Shown in the header and footer when there is no logo image. Leave empty to use the store name."
+      },
+      {
         "type": "image_picker",
         "id": "logo",
         "label": "t:settings_schema.logo.settings.logo_image.label"

@@ -282,6 +282,14 @@
   "sections": {
     "curtain_configurator": {
       "fabric_label": "Fabric colour",
+      "price_label": "Your price",
+      "how_to_measure": "How to measure",
+      "width_slider": "Width in centimetres",
+      "measure_width": "Width",
+      "measure_drop": "Drop",
+      "hero_image_alt": "Bright living room with floor-length curtains tied back at a tall window",
+      "measure_image_alt": "Cream curtains on a black pole. The width runs along the pole, the drop from the pole to the hem",
+      "linen_image_alt": "Sunlight falling across heavy linen curtain folds",
       "width_label": "Width (cm)",
       "width_hint": "Whole centimetres, {{ min }} to {{ max }}",
       "width_required": "Enter a width to see your price",

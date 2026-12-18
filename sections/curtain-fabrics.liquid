@@ -1,0 +1,79 @@
+{%- comment -%} One real photo per fabric. Each links to the product page with that fabric already chosen. {%- endcomment -%}
+
+{{ 'curtain-sections.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign product = section.settings.product
+  assign fabric_option = product.options_by_name['Fabric']
+  assign fabric_index = fabric_option.position | minus: 1
+  assign lowest_price = product.price_min | money
+-%}
+
+{%- if fabric_option -%}
+  <div class="curtain-section color-{{ section.settings.color_scheme }} gradient">
+    <div class="curtain-section__head page-width">
+      <h2 class="curtain-section__heading">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.text != blank -%}
+        <p class="curtain-section__text">{{ section.settings.text | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <ul class="curtain-fabrics page-width list-unstyled" role="list">
+      {%- for value in fabric_option.values -%}
+        {%- liquid
+          assign photo = blank
+          for variant in product.variants
+            if variant.options[fabric_index] == value.name and variant.featured_media
+              assign photo = variant.featured_media.preview_image
+              break
+            endif
+          endfor
+        -%}
+        <li class="curtain-fabrics__item">
+          <a class="curtain-fabrics__link" href="{{ product.url }}?fabric={{ value.name | url_encode }}">
+            <span class="curtain-fabrics__media">
+              {%- if photo != blank -%}
+                {{
+                  photo
+                  | image_url: width: 1200
+                  | image_tag:
+                    widths: '400, 600, 900, 1200',
+                    sizes: '(min-width: 990px) 45vw, (min-width: 750px) 50vw, 74vw',
+                    loading: 'lazy',
+                    alt: ''
+                }}
+              {%- endif -%}
+            </span>
+            <span class="curtain-fabrics__caption">
+              <span class="curtain-fabrics__name">{{ value.name | escape }}</span>
+              <span class="curtain-fabrics__price">
+                {{- 'products.product.price.from_price_html' | t: price: lowest_price -}}
+              </span>
+            </span>
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Curtain fabrics",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "product", "id": "product", "label": "Product" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Four fabrics, one price" },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Pick the one that suits your room. The fabric never changes what you pay."
+    },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ],
+  "presets": [{ "name": "Curtain fabrics" }]
+}
+{% endschema %}

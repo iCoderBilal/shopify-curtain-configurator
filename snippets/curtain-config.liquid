@@ -1,0 +1,86 @@
+{%- doc -%}
+  Outputs the pricing rules, variants and messages that CurtainPricing needs, as JSON.
+  Shared by the product page configurator and the home page price bar.
+
+  @param {product} product - A product with custom.curtain_pricing_tiers and the options "Width range", "Drop" and "Fabric".
+
+  @example
+  {% render 'curtain-config', product: product %}
+{%- enddoc -%}
+
+{%- liquid
+  assign tiers = product.metafields.custom.curtain_pricing_tiers.value
+  assign width_index = product.options_by_name['Width range'].position | minus: 1
+  assign drop_option = product.options_by_name['Drop']
+  assign drop_index = drop_option.position | minus: 1
+  assign fabric_index = product.options_by_name['Fabric'].position | minus: 1
+
+  assign min_width = 99999
+  assign max_width = 0
+  for tier in tiers
+    assign tier_min = tier.min_width.value | plus: 0
+    assign tier_max = tier.max_width.value | plus: 0
+    assign min_width = min_width | at_most: tier_min
+    assign max_width = max_width | at_least: tier_max
+  endfor
+
+  assign money_format = shop.money_format
+  if settings.currency_code_enabled
+    assign money_format = shop.money_with_currency_format
+  endif
+
+  assign is_shop_currency = false
+  if cart.currency.iso_code == shop.currency
+    assign is_shop_currency = true
+  endif
+-%}
+
+<script type="application/json" data-config>
+  {
+    "moneyFormat": {{ money_format | json }},
+    "isShopCurrency": {{ is_shop_currency }},
+    "minWidth": {{ min_width }},
+    "maxWidth": {{ max_width }},
+    "tiers": [
+      {%- for tier in tiers -%}
+        {%- assign tier_min = tier.min_width.value | plus: 0 -%}
+        {%- assign tier_max = tier.max_width.value | plus: 0 -%}
+        {
+          "min": {{ tier_min }},
+          "max": {{ tier_max }},
+          "widthRange": {{ tier_min | append: '-' | append: tier_max | append: ' cm' | json }},
+          "panels": {{ tier.panels_required.value | plus: 0 }},
+          "basePrice": {{ tier.base_price.value | times: 100 | round }},
+          "dropSurcharge": {{ tier.price_per_drop_tier.value | times: 100 | round }}
+        }{%- unless forloop.last -%},{%- endunless -%}
+      {%- endfor -%}
+    ],
+    "drops": {{ drop_option.values | map: 'name' | json }},
+    "variants": [
+      {%- for variant in product.variants -%}
+        {
+          "id": {{ variant.id }},
+          "price": {{ variant.price }},
+          "available": {{ variant.available }},
+          "widthRange": {{ variant.options[width_index] | json }},
+          "drop": {{ variant.options[drop_index] | json }},
+          "fabric": {{ variant.options[fabric_index] | json }},
+          "mediaId": {{ variant.featured_media.id | json }}
+        }{%- unless forloop.last -%},{%- endunless -%}
+      {%- endfor -%}
+    ],
+    "strings": {
+      "addToCart": {{ 'sections.curtain_configurator.add_to_cart' | t: price: '[price]' | json }},
+      "addToCartShort": {{ 'products.product.add_to_cart' | t | json }},
+      "enterWidth": {{ 'sections.curtain_configurator.enter_width' | t | json }},
+      "soldOut": {{ 'products.product.sold_out' | t | json }},
+      "unavailable": {{ 'products.product.unavailable' | t | json }},
+      "widthHint": {{ 'sections.curtain_configurator.width_hint' | t: min: min_width, max: max_width | json }},
+      "widthRequired": {{ 'sections.curtain_configurator.width_required' | t | json }},
+      "widthWhole": {{ 'sections.curtain_configurator.width_whole' | t | json }},
+      "widthRange": {{ 'sections.curtain_configurator.width_range' | t: min: min_width, max: max_width | json }},
+      "widthNoPrice": {{ 'sections.curtain_configurator.width_no_price' | t | json }},
+      "cartError": {{ 'sections.curtain_configurator.cart_error' | t | json }}
+    }
+  }
+</script>

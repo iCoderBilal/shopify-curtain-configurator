@@ -1,0 +1,96 @@
+{%- comment -%} Price list built from the product's real variant prices. {%- endcomment -%}
+
+{{ 'curtain-sections.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign product = section.settings.product
+  assign width_option = product.options_by_name['Width range']
+  assign drop_option = product.options_by_name['Drop']
+  assign width_index = width_option.position | minus: 1
+  assign drop_index = drop_option.position | minus: 1
+-%}
+
+{%- if width_option and drop_option -%}
+  <div class="curtain-section curtain-section--flush color-{{ section.settings.color_scheme }} gradient">
+    <div class="curtain-prices">
+      <div class="curtain-prices__media">
+        <img
+          src="{{ 'photo-linen-900.webp' | asset_url }}"
+          srcset="{{ 'photo-linen-900.webp' | asset_url }} 900w, {{ 'photo-linen-1400.webp' | asset_url }} 1400w"
+          sizes="(min-width: 990px) 42vw, 100vw"
+          width="1400"
+          height="1867"
+          alt="{{ 'sections.curtain_configurator.linen_image_alt' | t }}"
+          loading="lazy"
+        >
+      </div>
+
+      <div class="curtain-prices__content">
+        <h2 class="curtain-section__heading">{{ section.settings.heading | escape }}</h2>
+        {%- if section.settings.text != blank -%}
+          <p class="curtain-section__text">{{ section.settings.text | escape }}</p>
+        {%- endif -%}
+
+        <table class="curtain-prices__table">
+          <caption class="visually-hidden">{{ section.settings.heading | escape }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'sections.curtain_configurator.measure_width' | t }}</th>
+              {%- for drop in drop_option.values -%}
+                <th scope="col">
+                  <span class="visually-hidden">{{ 'sections.curtain_configurator.measure_drop' | t }}</span>
+                  {{ drop.name | escape }}
+                </th>
+              {%- endfor -%}
+            </tr>
+          </thead>
+          <tbody>
+            {%- for width in width_option.values -%}
+              <tr>
+                <th scope="row">{{ width.name | replace: '-', '–' | escape }}</th>
+                {%- for drop in drop_option.values -%}
+                  {%- liquid
+                    assign price = blank
+                    for variant in product.variants
+                      if variant.options[width_index] == width.name and variant.options[drop_index] == drop.name
+                        assign price = variant.price
+                        break
+                      endif
+                    endfor
+                  -%}
+                  <td>{% if price != blank %}{{ price | money_without_trailing_zeros }}{% else %}&mdash;{% endif %}</td>
+                {%- endfor -%}
+              </tr>
+            {%- endfor -%}
+          </tbody>
+        </table>
+
+        {%- if section.settings.button_label != blank -%}
+          <a class="button button--primary" href="{{ product.url }}">{{ section.settings.button_label | escape }}</a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Curtain price list",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "product", "id": "product", "label": "Product" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Every price, up front" },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Find your width on the left and your drop along the top."
+    },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Enter your size" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-3" }
+  ],
+  "presets": [{ "name": "Curtain price list" }]
+}
+{% endschema %}

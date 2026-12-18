@@ -2,8 +2,8 @@
  * Uploads one photo per fabric from setup/product-images, links each photo to that fabric's
  * variants, and assigns the "curtain" product template.
  *
- * Usage: node setup/add-product-media.mjs <store>.myshopify.com
- * Does nothing to the photos if the product already has some.
+ * Usage: node setup/add-product-media.mjs <store>.myshopify.com [--replace]
+ * Leaves existing photos alone unless --replace is given, which deletes them first.
  */
 import { readFileSync } from 'node:fs';
 import { createAdmin } from './admin.mjs';
@@ -82,6 +82,20 @@ if (product.templateSuffix !== 'curtain') {
     { product: { id: product.id, templateSuffix: 'curtain' } }
   );
   console.log('Assigned the curtain template');
+}
+
+if (process.argv.includes('--replace') && product.media.nodes.length) {
+  admin(
+    `mutation RemoveMedia($productId: ID!, $mediaIds: [ID!]!) {
+      productDeleteMedia(productId: $productId, mediaIds: $mediaIds) {
+        deletedMediaIds
+        userErrors: mediaUserErrors { field message }
+      }
+    }`,
+    { productId: product.id, mediaIds: product.media.nodes.map(({ id }) => id) }
+  );
+  console.log(`Removed ${product.media.nodes.length} old photos`);
+  product = readProduct();
 }
 
 if (!product.media.nodes.length) await uploadPhotos(product.id);

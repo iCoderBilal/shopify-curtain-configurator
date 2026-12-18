@@ -89,15 +89,6 @@
     endif
   endfor
 
-  assign money_format = shop.money_format
-  if settings.currency_code_enabled
-    assign money_format = shop.money_with_currency_format
-  endif
-
-  assign is_shop_currency = false
-  if cart.currency.iso_code == shop.currency
-    assign is_shop_currency = true
-  endif
 -%}
 
 {%- capture initial_price_text -%}
@@ -134,6 +125,7 @@
                 <p class="curtain-configurator__price h2" role="status" data-price>{{ initial_price_text }}</p>
 
                 <form
+                  id="CurtainForm-{{ section.id }}"
                   class="curtain-configurator__form"
                   action="{{ routes.cart_add_url }}"
                   method="post"
@@ -143,9 +135,16 @@
                   {% render 'curtain-swatches', fabric_names: fabric_names, selected_fabric: selected_fabric %}
 
                   <div class="curtain-configurator__field">
-                    <label class="curtain-configurator__label" for="CurtainWidth-{{ section.id }}">
-                      {{ 'sections.curtain_configurator.width_label' | t }}
-                    </label>
+                    <div class="curtain-configurator__label-row">
+                      <label class="curtain-configurator__label" for="CurtainWidth-{{ section.id }}">
+                        {{ 'sections.curtain_configurator.width_label' | t }}
+                      </label>
+                      {%- if section.settings.show_measure_link -%}
+                        <a class="curtain-configurator__help" href="#measure">
+                          {{- 'sections.curtain_configurator.how_to_measure' | t -}}
+                        </a>
+                      {%- endif -%}
+                    </div>
                     <div class="field">
                       <input
                         id="CurtainWidth-{{ section.id }}"
@@ -163,6 +162,16 @@
                         data-width
                       >
                     </div>
+                    <input
+                      class="curtain-configurator__slider"
+                      type="range"
+                      min="{{ min_width }}"
+                      max="{{ max_width }}"
+                      step="1"
+                      value="{{ selected_width }}"
+                      aria-label="{{ 'sections.curtain_configurator.width_slider' | t }}"
+                      data-width-slider
+                    >
                     <p
                       id="CurtainWidthMessage-{{ section.id }}"
                       class="curtain-configurator__message"
@@ -222,54 +231,20 @@
                   </noscript>
                 </form>
 
-                <script type="application/json" data-config>
-                  {
-                    "moneyFormat": {{ money_format | json }},
-                    "isShopCurrency": {{ is_shop_currency }},
-                    "minWidth": {{ min_width }},
-                    "maxWidth": {{ max_width }},
-                    "tiers": [
-                      {%- for tier in tiers -%}
-                        {%- assign tier_min = tier.min_width.value | plus: 0 -%}
-                        {%- assign tier_max = tier.max_width.value | plus: 0 -%}
-                        {
-                          "min": {{ tier_min }},
-                          "max": {{ tier_max }},
-                          "widthRange": {{ tier_min | append: '-' | append: tier_max | append: ' cm' | json }},
-                          "panels": {{ tier.panels_required.value | plus: 0 }},
-                          "basePrice": {{ tier.base_price.value | times: 100 | round }},
-                          "dropSurcharge": {{ tier.price_per_drop_tier.value | times: 100 | round }}
-                        }{%- unless forloop.last -%},{%- endunless -%}
-                      {%- endfor -%}
-                    ],
-                    "drops": {{ drop_option.values | map: 'name' | json }},
-                    "variants": [
-                      {%- for variant in product.variants -%}
-                        {
-                          "id": {{ variant.id }},
-                          "price": {{ variant.price }},
-                          "available": {{ variant.available }},
-                          "widthRange": {{ variant.options[width_index] | json }},
-                          "drop": {{ variant.options[drop_index] | json }},
-                          "fabric": {{ variant.options[fabric_index] | json }},
-                          "mediaId": {{ variant.featured_media.id | json }}
-                        }{%- unless forloop.last -%},{%- endunless -%}
-                      {%- endfor -%}
-                    ],
-                    "strings": {
-                      "addToCart": {{ 'sections.curtain_configurator.add_to_cart' | t: price: '[price]' | json }},
-                      "enterWidth": {{ 'sections.curtain_configurator.enter_width' | t | json }},
-                      "soldOut": {{ 'products.product.sold_out' | t | json }},
-                      "unavailable": {{ 'products.product.unavailable' | t | json }},
-                      "widthHint": {{ 'sections.curtain_configurator.width_hint' | t: min: min_width, max: max_width | json }},
-                      "widthRequired": {{ 'sections.curtain_configurator.width_required' | t | json }},
-                      "widthWhole": {{ 'sections.curtain_configurator.width_whole' | t | json }},
-                      "widthRange": {{ 'sections.curtain_configurator.width_range' | t: min: min_width, max: max_width | json }},
-                      "widthNoPrice": {{ 'sections.curtain_configurator.width_no_price' | t | json }},
-                      "cartError": {{ 'sections.curtain_configurator.cart_error' | t | json }}
-                    }
-                  }
-                </script>
+                <div class="curtain-bar color-{{ section.settings.color_scheme }}" data-bar inert>
+                  <span class="curtain-bar__price" data-bar-price>{{ initial_price_text }}</span>
+                  <button
+                    class="curtain-bar__button button button--primary"
+                    type="submit"
+                    form="CurtainForm-{{ section.id }}"
+                    data-bar-submit
+                  >
+                    <span data-bar-text>{{ 'products.product.add_to_cart' | t }}</span>
+                    {%- render 'loading-spinner' -%}
+                  </button>
+                </div>
+
+                {% render 'curtain-config', product: product %}
               </curtain-configurator>
             {%- else -%}
               <p class="curtain-configurator__notice">{{ 'sections.curtain_configurator.missing_pricing' | t }}</p>
@@ -328,6 +303,13 @@
       "label": "Drop",
       "info": "Must match a value of the product's Drop option. The first drop is used if it doesn't.",
       "default": "200 cm"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_measure_link",
+      "label": "Show \"How to measure\" link",
+      "info": "Links to the measuring guide section on the same page.",
+      "default": true
     },
     {
       "type": "header",

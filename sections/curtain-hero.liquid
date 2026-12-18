@@ -1,0 +1,214 @@
+{%- comment -%}
+  Home page hero with a working price bar. The choices made here carry over to the product page in the link.
+{%- endcomment -%}
+
+{{ 'curtain-configurator.css' | asset_url | stylesheet_tag }}
+{{ 'curtain-sections.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign product = section.settings.product
+  assign tiers = product.metafields.custom.curtain_pricing_tiers.value
+  assign width_option = product.options_by_name['Width range']
+  assign drop_option = product.options_by_name['Drop']
+  assign fabric_option = product.options_by_name['Fabric']
+
+  assign has_quote = false
+  if tiers != blank and width_option and drop_option and fabric_option
+    assign has_quote = true
+  endif
+
+  assign width_index = width_option.position | minus: 1
+  assign drop_index = drop_option.position | minus: 1
+  assign selected_width = section.settings.default_width
+  assign selected_drop = drop_option.values.first.name
+  for value in drop_option.values
+    if value.name == section.settings.default_drop
+      assign selected_drop = value.name
+    endif
+  endfor
+  assign selected_fabric = fabric_option.values.first.name
+
+  assign min_width = 99999
+  assign max_width = 0
+  assign selected_range = blank
+  for tier in tiers
+    assign tier_min = tier.min_width.value | plus: 0
+    assign tier_max = tier.max_width.value | plus: 0
+    assign min_width = min_width | at_most: tier_min
+    assign max_width = max_width | at_least: tier_max
+    if selected_width >= tier_min and selected_width <= tier_max
+      assign selected_range = tier_min | append: '-' | append: tier_max | append: ' cm'
+    endif
+  endfor
+
+  assign initial_price = blank
+  for variant in product.variants
+    if initial_price == blank and variant.options[width_index] == selected_range and variant.options[drop_index] == selected_drop
+      assign initial_price = variant.price
+    endif
+  endfor
+-%}
+
+<div class="curtain-hero color-{{ section.settings.color_scheme }} gradient">
+  <div class="curtain-hero__media">
+    {%- if section.settings.image != blank -%}
+      {{
+        section.settings.image
+        | image_url: width: 2600
+        | image_tag: widths: '600, 960, 1400, 1800, 2600', sizes: '100vw', loading: 'eager', fetchpriority: 'high'
+      }}
+    {%- else -%}
+      <img
+        src="{{ 'photo-living-room-1600.webp' | asset_url }}"
+        srcset="{{ 'photo-living-room-900.webp' | asset_url }} 900w, {{ 'photo-living-room-1600.webp' | asset_url }} 1600w, {{ 'photo-living-room-2400.webp' | asset_url }} 2400w"
+        sizes="100vw"
+        width="2400"
+        height="2040"
+        alt="{{ 'sections.curtain_configurator.hero_image_alt' | t }}"
+        fetchpriority="high"
+      >
+    {%- endif -%}
+  </div>
+
+  <div class="curtain-hero__inner page-width">
+    <div class="curtain-hero__text">
+      <h2 class="curtain-hero__heading">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.text != blank -%}
+        <p class="curtain-hero__intro">{{ section.settings.text | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- if has_quote -%}
+      {%- capture price_text -%}
+        {%- if initial_price == blank -%}&mdash;{%- elsif settings.currency_code_enabled -%}{{ initial_price | money_with_currency | strip_html }}{%- else -%}{{ initial_price | money | strip_html }}{%- endif -%}
+      {%- endcapture -%}
+      <curtain-quote class="curtain-quote" data-product-url="{{ product.url }}">
+        <form class="curtain-quote__form" action="{{ product.url }}" method="get" novalidate data-form>
+          <div class="curtain-configurator__field curtain-quote__width">
+            <label class="curtain-configurator__label" for="QuoteWidth-{{ section.id }}">
+              {{ 'sections.curtain_configurator.width_label' | t }}
+            </label>
+            <div class="field">
+              <input
+                id="QuoteWidth-{{ section.id }}"
+                class="curtain-configurator__input field__input"
+                type="number"
+                inputmode="numeric"
+                name="width"
+                value="{{ selected_width }}"
+                min="{{ min_width }}"
+                max="{{ max_width }}"
+                step="1"
+                required
+                autocomplete="off"
+                aria-describedby="QuoteWidthMessage-{{ section.id }}"
+                data-width
+              >
+            </div>
+            <p
+              id="QuoteWidthMessage-{{ section.id }}"
+              class="curtain-configurator__message"
+              aria-live="polite"
+              data-width-message
+            >
+              {{- 'sections.curtain_configurator.width_hint' | t: min: min_width, max: max_width -}}
+            </p>
+          </div>
+
+          <div class="curtain-configurator__field">
+            <label class="curtain-configurator__label" for="QuoteDrop-{{ section.id }}">
+              {{ 'sections.curtain_configurator.drop_label' | t }}
+            </label>
+            <div class="select">
+              <select
+                id="QuoteDrop-{{ section.id }}"
+                class="curtain-configurator__select select__select"
+                name="drop"
+                data-drop
+              >
+                {%- for value in drop_option.values -%}
+                  <option value="{{ value.name | escape }}"{% if value.name == selected_drop %} selected{% endif %}>
+                    {{- value.name | escape -}}
+                  </option>
+                {%- endfor -%}
+              </select>
+              <span class="svg-wrapper">{{- 'icon-caret.svg' | inline_asset_content -}}</span>
+            </div>
+          </div>
+
+          <div class="curtain-configurator__field">
+            <label class="curtain-configurator__label" for="QuoteFabric-{{ section.id }}">
+              {{ 'sections.curtain_configurator.fabric_label' | t }}
+            </label>
+            <div class="select">
+              <select
+                id="QuoteFabric-{{ section.id }}"
+                class="curtain-configurator__select select__select"
+                name="fabric"
+                data-fabric-select
+              >
+                {%- for value in fabric_option.values -%}
+                  <option value="{{ value.name | escape }}"{% if value.name == selected_fabric %} selected{% endif %}>
+                    {{- value.name | escape -}}
+                  </option>
+                {%- endfor -%}
+              </select>
+              <span class="svg-wrapper">{{- 'icon-caret.svg' | inline_asset_content -}}</span>
+            </div>
+          </div>
+
+          <div class="curtain-quote__result">
+            <span class="curtain-configurator__label">{{ 'sections.curtain_configurator.price_label' | t }}</span>
+            <output class="curtain-quote__price" role="status" data-price>{{ price_text }}</output>
+          </div>
+
+          <button class="curtain-quote__button button button--primary" type="submit">
+            {{ section.settings.button_label | escape }}
+          </button>
+        </form>
+        {% render 'curtain-config', product: product %}
+      </curtain-quote>
+      <script src="{{ 'curtain-configurator.js' | asset_url }}" defer="defer"></script>
+      <script src="{{ 'curtain-quote.js' | asset_url }}" defer="defer"></script>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Curtain hero",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "product", "id": "product", "label": "Product for the price bar" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Curtains cut to your window" },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Type your width, pick a drop and a fabric, and see the price before you click anything."
+    },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Choose this size" },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo",
+      "info": "Leave empty to use the photo that comes with the theme."
+    },
+    {
+      "type": "range",
+      "id": "default_width",
+      "min": 50,
+      "max": 360,
+      "step": 5,
+      "unit": "cm",
+      "label": "Starting width",
+      "default": 180
+    },
+    { "type": "text", "id": "default_drop", "label": "Starting drop", "default": "200 cm" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ],
+  "presets": [{ "name": "Curtain hero" }]
+}
+{% endschema %}

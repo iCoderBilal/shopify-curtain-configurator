@@ -65,6 +65,7 @@ if (!customElements.get('curtain-configurator')) {
         this.form = this.querySelector('[data-form]');
         this.priceElement = this.querySelector('[data-price]');
         this.widthInput = this.querySelector('[data-width]');
+        this.widthSlider = this.querySelector('[data-width-slider]');
         this.widthMessage = this.querySelector('[data-width-message]');
         this.widthField = this.widthInput.closest('.curtain-configurator__field');
         this.dropSelect = this.querySelector('[data-drop]');
@@ -72,7 +73,10 @@ if (!customElements.get('curtain-configurator')) {
         this.fabricName = this.querySelector('[data-fabric-name]');
         this.submitButton = this.querySelector('[data-submit]');
         this.submitText = this.querySelector('[data-submit-text]');
-        this.spinner = this.submitButton.querySelector('.loading__spinner');
+        this.bar = this.querySelector('[data-bar]');
+        this.barPrice = this.querySelector('[data-bar-price]');
+        this.barButton = this.querySelector('[data-bar-submit]');
+        this.barText = this.querySelector('[data-bar-text]');
         this.cartError = this.querySelector('[data-cart-error]');
         this.isSubmitting = false;
         this.showWidthError = false;
@@ -84,18 +88,54 @@ if (!customElements.get('curtain-configurator')) {
         const { signal } = this.listeners;
         this.widthInput.addEventListener('input', () => this.onWidthInput(), { signal });
         this.widthInput.addEventListener('change', () => this.onWidthChange(), { signal });
+        this.widthSlider.addEventListener('input', () => this.onSliderInput(), { signal });
         this.dropSelect.addEventListener('change', () => this.update(), { signal });
         this.fabricInputs.forEach((input) =>
           input.addEventListener('change', () => this.onFabricChange(), { signal })
         );
         this.form.addEventListener('submit', (event) => this.onSubmit(event), { signal });
 
+        // The phone buy bar stands in for the main button whenever that is off screen.
+        this.buttonObserver = new IntersectionObserver(([entry]) => this.toggleBar(!entry.isIntersecting));
+        this.buttonObserver.observe(this.submitButton);
+
         // Browsers can restore earlier form values on reload, so start from what is in the form.
+        this.applyLinkChoices();
         this.update();
       }
 
       disconnectedCallback() {
         this.listeners?.abort();
+        this.buttonObserver?.disconnect();
+      }
+
+      /** Choices made on the home page arrive in the link: ?width=180&drop=200+cm&fabric=Sage */
+      applyLinkChoices() {
+        const choices = new URLSearchParams(window.location.search);
+        const width = choices.get('width');
+        if (/^\d{1,4}$/.test(width ?? '')) {
+          this.widthInput.value = width;
+          this.showWidthError = Boolean(this.parseWidth().error);
+        }
+        if ([...this.dropSelect.options].some(({ value }) => value === choices.get('drop'))) {
+          this.dropSelect.value = choices.get('drop');
+        }
+        const fabric = this.fabricInputs.find(({ value }) => value === choices.get('fabric'));
+        if (fabric) {
+          fabric.checked = true;
+          customElements.whenDefined('media-gallery').then(() => this.showFabricMedia());
+        }
+      }
+
+      toggleBar(isVisible) {
+        this.bar.classList.toggle('curtain-bar--visible', isVisible);
+        this.bar.toggleAttribute('inert', !isVisible);
+      }
+
+      onSliderInput() {
+        this.widthInput.value = this.widthSlider.value;
+        this.showWidthError = false;
+        this.update();
       }
 
       onWidthInput() {
@@ -163,21 +203,25 @@ if (!customElements.get('curtain-configurator')) {
         this.setText(this.cartError, '');
         this.renderWidthMessage(selection.error);
         this.renderSoldOutSwatches(selection);
+        this.setText(this.barPrice, priceText);
+        if (selection.width !== null) this.widthSlider.value = selection.width;
 
         let buttonText = strings.addToCart.replace('[price]', () => priceText);
+        let barText = strings.addToCartShort;
         let canSubmit = true;
         if (selection.error) {
           // Stays clickable: submitting moves focus to the width field and explains the problem.
-          buttonText = strings.enterWidth;
+          buttonText = barText = strings.enterWidth;
         } else if (!selection.variant) {
-          buttonText = strings.unavailable;
+          buttonText = barText = strings.unavailable;
           canSubmit = false;
         } else if (!selection.variant.available) {
-          buttonText = strings.soldOut;
+          buttonText = barText = strings.soldOut;
           canSubmit = false;
         }
         this.canSubmit = canSubmit;
         this.setText(this.submitText, buttonText);
+        this.setText(this.barText, barText);
         this.renderSubmitState();
         return selection;
       }
@@ -207,10 +251,12 @@ if (!customElements.get('curtain-configurator')) {
       }
 
       renderSubmitState() {
-        this.submitButton.classList.toggle('loading', this.isSubmitting);
-        this.spinner.classList.toggle('hidden', !this.isSubmitting);
-        if (this.isSubmitting || !this.canSubmit) this.submitButton.setAttribute('aria-disabled', 'true');
-        else this.submitButton.removeAttribute('aria-disabled');
+        [this.submitButton, this.barButton].forEach((button) => {
+          button.classList.toggle('loading', this.isSubmitting);
+          button.querySelector('.loading__spinner').classList.toggle('hidden', !this.isSubmitting);
+          if (this.isSubmitting || !this.canSubmit) button.setAttribute('aria-disabled', 'true');
+          else button.removeAttribute('aria-disabled');
+        });
       }
 
       /** Writing only real changes keeps screen readers from repeating an unchanged price. */
@@ -272,7 +318,7 @@ if (!customElements.get('curtain-configurator')) {
             // Section Rendering API: the add response brings the refreshed cart HTML with it.
             body.sections = cart.getSectionsToRender().map(({ id }) => id);
             body.sections_url = window.location.pathname;
-            cart.setActiveElement(this.submitButton);
+            cart.setActiveElement(event.submitter ?? this.submitButton);
           }
 
           const response = await fetch(`${window.routes.cart_add_url}.js`, {

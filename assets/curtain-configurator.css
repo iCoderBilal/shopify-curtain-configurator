@@ -1,0 +1,158 @@
+.curtain-configurator {
+  --curtain-error: 176, 0, 32;
+  display: block;
+}
+
+/* Lines that change while configuring keep a fixed height, so nothing below them moves. */
+.curtain-configurator__price {
+  min-height: 1.3em;
+  margin: 0 0 2.4rem;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.curtain-configurator__message {
+  min-height: 2rem;
+  margin: 0.6rem 0 0;
+  font-size: 1.3rem;
+  line-height: 2rem;
+  letter-spacing: 0.02rem;
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+/* Dawn hides empty paragraphs. This one keeps its space so a cart error doesn't move the page. */
+.curtain-configurator__message:empty {
+  display: block;
+}
+
+.curtain-configurator__message--error,
+.curtain-configurator__field--invalid .curtain-configurator__message {
+  color: rgb(var(--curtain-error));
+}
+
+.curtain-configurator__form {
+  display: grid;
+  gap: 1.6rem;
+}
+
+.curtain-configurator__label {
+  display: block;
+  padding: 0;
+  margin-bottom: 0.8rem;
+  font-size: 1.4rem;
+  line-height: 2rem;
+  letter-spacing: 0.04rem;
+  color: rgb(var(--color-foreground));
+}
+
+/* Dawn's inputs leave room for a floating label. These have a visible label above instead. */
+.curtain-configurator__input.field__input {
+  padding: 1rem 1.5rem;
+}
+
+.curtain-configurator__select.select__select {
+  padding: 0 4rem 0 1.5rem;
+  font-size: 1.6rem;
+  color: rgb(var(--color-foreground));
+}
+
+.curtain-configurator__field .select .svg-wrapper {
+  right: 1.5rem;
+}
+
+.curtain-configurator__field--invalid .field:after {
+  box-shadow: 0 0 0 0.2rem rgb(var(--curtain-error));
+}
+
+.curtain-configurator__submit {
+  min-height: 5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.curtain-configurator__submit[aria-disabled='true']:not(.loading) {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.curtain-configurator__form > .curtain-configurator__message {
+  margin-top: -0.6rem;
+}
+
+.curtain-configurator__notice {
+  padding: 1.6rem;
+  border: 0.1rem solid rgba(var(--color-foreground), 0.2);
+}
+
+/* Swatches */
+.curtain-swatches {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.curtain-swatches__selected {
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+.curtain-swatches__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+  padding: 0.4rem;
+}
+
+.curtain-swatches__item {
+  position: relative;
+}
+
+.curtain-swatches__swatch {
+  position: relative;
+  display: block;
+  width: 4.4rem;
+  height: 4.4rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background-color: var(--swatch-color);
+  box-shadow: inset 0 0 0 0.1rem rgba(var(--color-foreground), 0.25);
+  cursor: pointer;
+}
+
+.curtain-swatches__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.curtain-swatches__input:checked + .curtain-swatches__swatch {
+  outline: 0.2rem solid rgb(var(--color-foreground));
+  outline-offset: 0.2rem;
+}
+
+.curtain-swatches__input:focus-visible + .curtain-swatches__swatch {
+  outline: 0.2rem solid rgb(var(--color-foreground));
+  outline-offset: 0.2rem;
+  box-shadow: 0 0 0 0.6rem rgba(var(--color-foreground), 0.25);
+}
+
+.curtain-swatches__item--sold-out .curtain-swatches__swatch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 0.15rem),
+    rgb(var(--color-background)) calc(50% - 0.15rem),
+    rgb(var(--color-foreground)) 50%,
+    rgb(var(--color-background)) calc(50% + 0.15rem),
+    transparent calc(50% + 0.15rem)
+  );
+}
+
+/* Keeps swatch colours visible in Windows high contrast mode. */
+@media (forced-colors: active) {
+  .curtain-swatches__swatch {
+    forced-color-adjust: none;
+  }
+}

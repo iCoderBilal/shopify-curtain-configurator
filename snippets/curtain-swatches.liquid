@@ -1,0 +1,61 @@
+{%- doc -%}
+  Renders the fabric swatches of the curtain configurator from the section's "fabric_swatch" blocks.
+  Blocks whose name is not a Fabric option value are skipped, because they could not be added to the cart.
+
+  @param {string[]} fabric_names - Values of the product's Fabric option.
+  @param {string} selected_fabric - The fabric that starts selected.
+  @param {object} [section] - The current section, supplied implicitly when rendered from that section.
+
+  @example
+  {% render 'curtain-swatches', fabric_names: fabric_names, selected_fabric: selected_fabric %}
+{%- enddoc -%}
+
+<fieldset class="curtain-swatches">
+  <legend class="curtain-configurator__label">
+    {{ 'sections.curtain_configurator.fabric_label' | t }}:
+    <span class="curtain-swatches__selected" data-fabric-name>{{ selected_fabric | escape }}</span>
+  </legend>
+
+  <div class="curtain-swatches__list">
+    {%- for block in section.blocks -%}
+      {%- if fabric_names contains block.settings.fabric -%}
+        {%- assign input_id = 'CurtainFabric-' | append: section.id | append: '-' | append: block.id -%}
+        <div class="curtain-swatches__item" {{ block.shopify_attributes }}>
+          <input
+            id="{{ input_id }}"
+            class="curtain-swatches__input visually-hidden"
+            type="radio"
+            name="fabric"
+            value="{{ block.settings.fabric | escape }}"
+            {% if block.settings.fabric == selected_fabric %}
+              checked
+            {% endif %}
+            data-fabric
+          >
+          <label
+            class="curtain-swatches__swatch"
+            for="{{ input_id }}"
+            title="{{ block.settings.fabric | escape }}"
+            style="--swatch-color: {{ block.settings.color | default: '#cccccc' }};"
+          >
+            {%- if block.settings.image != blank -%}
+              {{
+                block.settings.image
+                | image_url: width: 132, height: 132, crop: 'center'
+                | image_tag: class: 'curtain-swatches__image', width: 44, height: 44, loading: 'eager', alt: ''
+              }}
+            {%- endif -%}
+            <span class="visually-hidden">
+              {{- block.settings.fabric | escape }}
+              <span data-sold-out hidden>({{ 'products.product.sold_out' | t }})</span>
+            </span>
+          </label>
+        </div>
+      {%- elsif request.design_mode -%}
+        <p class="curtain-configurator__message" {{ block.shopify_attributes }}>
+          Hidden swatch: "{{ block.settings.fabric | escape }}" is not a Fabric option value.
+        </p>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</fieldset>

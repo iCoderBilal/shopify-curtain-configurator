@@ -280,6 +280,21 @@
     }
   },
   "sections": {
+    "curtain_configurator": {
+      "fabric_label": "Fabric colour",
+      "width_label": "Width (cm)",
+      "width_hint": "Whole centimetres, {{ min }} to {{ max }}",
+      "width_required": "Enter a width to see your price",
+      "width_whole": "Use whole centimetres only, like 180",
+      "width_range": "Enter a width from {{ min }} to {{ max }} cm",
+      "width_no_price": "We can’t price this width online yet",
+      "drop_label": "Drop (cm)",
+      "add_to_cart": "Add to Cart — {{ price }}",
+      "enter_width": "Enter a valid width",
+      "cart_error": "Couldn’t add this to your cart. Please try again.",
+      "missing_pricing": "This product can’t be ordered online right now. Please contact us for a price.",
+      "no_javascript": "Turn on JavaScript in your browser to order made-to-measure curtains."
+    },
     "announcements": {
       "previous_announcement": "Previous announcement",
       "next_announcement": "Next announcement",
